@@ -8,5 +8,6 @@ wrangler.json
 build.py
 README.md
 src
+functions
 __pycache__
 *.py

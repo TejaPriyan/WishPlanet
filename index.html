@@ -2252,6 +2252,19 @@ const UI = (() => {
   if (!World || !FX) return null;
   const hosted = !!(window.claude && window.claude.use);   /* the preview inside claude.ai */
   const online = !hosted && /^https?:$/.test(location.protocol);
+  const trackable = online && !/^(localhost|127\.0\.0\.1|\[\:\:1\])$/.test(location.hostname);
+  /* anonymous aggregate counters only (no names or wishes); never blocks or breaks a card */
+  function track(ev) {
+    if (!trackable) return;
+    try {
+      const body = JSON.stringify({ e: ev });
+      if (navigator.sendBeacon) {
+        const ok = navigator.sendBeacon("/api/event", new Blob([body], { type: "application/json" }));
+        if (ok) return;
+      }
+      fetch("/api/event", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+    } catch (e) { /* ignore tracking errors */ }
+  }
   let role = "maker";   /* maker, preview (the sender checking), got (the friend) */
   let card = { to: "", from: "", pet: "bunny", wish: "", year: yearNow() };
   let bubbleAt = "bubble", bubbleTill = 0, posterBlob = null, opening = [], wasBefore = null, petsReady = false;
@@ -2426,6 +2439,7 @@ const UI = (() => {
     Sound.unlock();
     Sound.pop(2);
     env.classList.add("open");
+    if (role === "got") track("envelope_opened");
     opening.push(setTimeout(() => {
       env.classList.add("gone");
       dressParty();
@@ -2685,6 +2699,7 @@ const UI = (() => {
     a.click();
     a.remove();
     toast("Saved! If it didn\u2019t download, press & hold the picture.", 3200);
+    track("poster_saved");
     setTimeout(() => URL.revokeObjectURL(href), 4000);
   }
 
@@ -2699,6 +2714,7 @@ const UI = (() => {
     layout();
   }
   function copyLink() {
+    track("link_copy");
     if (!navigator.clipboard) { showLinkBox(); return; }
     navigator.clipboard.writeText(linkFor(card)).then(() => toast("Link copied"), showLinkBox);
   }
@@ -2821,6 +2837,7 @@ const UI = (() => {
       store.set("from", card.from);
       if (document.activeElement) document.activeElement.blur();
       role = "preview";
+      track("card_created");
       toEnvelope();
     });
 
@@ -2828,8 +2845,9 @@ const UI = (() => {
     $("btnOpen").onclick = openEnvelope;
     $("envSkip").onclick = skipEnvelope;
     $("envBack").onclick = toMaker;
+    $("wa").addEventListener("click", () => track("wa_share"));
     $("btnCopy").onclick = copyLink;
-    $("btnShareLink").onclick = () => { navigator.share({ text: message(), url: linkFor(card) }).catch(() => {}); };
+    $("btnShareLink").onclick = () => { track("native_share"); navigator.share({ text: message(), url: linkFor(card) }).catch(() => {}); };
     $("btnPicture").onclick = showPicture;
     $("btnEdit").onclick = toMaker;
     $("btnNew").onclick = () => { forgetLink(); $("fTo").value = ""; $("fWish").value = ""; prevWish = ""; $("wishUndo").hidden = true; $("fFrom").value = store.get("from", ""); pickPet(card.pet, false); toMaker(); };
