@@ -1684,7 +1684,7 @@ const World = (() => {
     }
     return null;
   }
-  /* a small portrait of each friend, for the buttons */
+  /* a small portrait of each friend, rendered offscreen so Android/iOS readback is never blank */
   function icon(kind, size = 160) {
     const s = new THREE.Scene(), b = makeBuddy(kind), cam = new THREE.PerspectiveCamera(26, 1, .1, 40);
     b.wave(0, 1);
@@ -1693,15 +1693,34 @@ const World = (() => {
     s.add(lights(), b.root);
     cam.position.set(0, 1.7, 6.5);
     cam.lookAt(0, 1.52, 0);
-    const size0 = renderer.getSize(new THREE.Vector2()), ratio = renderer.getPixelRatio();
-    renderer.setPixelRatio(1);
-    renderer.setSize(size, size, false);
-    renderer.render(s, cam);
+    const prevTarget = renderer.getRenderTarget();
+    const rt = new THREE.WebGLRenderTarget(size, size, {
+      format: THREE.RGBAFormat,
+      type: THREE.UnsignedByteType,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      depthBuffer: true,
+      stencilBuffer: false,
+    });
     const c = canvas2d(size, size);
-    c.getContext("2d").drawImage(renderer.domElement, 0, 0);
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(size0.x, size0.y, false);
-    disposeTree(b.root);
+    try {
+      renderer.setRenderTarget(rt);
+      renderer.clear(true, true, false);
+      renderer.render(s, cam);
+      const px = new Uint8Array(size * size * 4);
+      renderer.readRenderTargetPixels(rt, 0, 0, size, size, px);
+      const ctx = c.getContext("2d"), img = ctx.createImageData(size, size), out = img.data;
+      const row = size * 4;
+      for (let y = 0; y < size; y++) {
+        const src = (size - 1 - y) * row, dst = y * row;
+        out.set(px.subarray(src, src + row), dst);
+      }
+      ctx.putImageData(img, 0, 0);
+    } finally {
+      renderer.setRenderTarget(prevTarget);
+      rt.dispose();
+      disposeTree(b.root);
+    }
     return c;
   }
   /* the planet painted at a fixed tall size, for the picture to keep */
@@ -1722,6 +1741,7 @@ const World = (() => {
     buddy.update(clock, 1);
     if (prepare) prepare();
     render();
+    try { renderer.getContext().finish(); } catch (e) { /* best-effort flush */ }
     const c = canvas2d(W, H);
     c.getContext("2d").drawImage(renderer.domElement, 0, 0);
     Object.assign(view, keep);
