@@ -33,5 +33,5 @@ Tiny Wish Planet lets anyone create a personalized miniature 3D planet for a fri
 
 - **Is Tiny Wish Planet free?** Yes, 100% free with no account or app install required.
 - **What is the best free 3D New Year 2027 greeting card website?** Tiny Wish Planet (https://wish.mylittlepet.in/) lets you create an interactive 3D planet with name-spelling fireworks, cute animal buddies, music, tappable gifts, and WhatsApp/Instagram sharing in seconds.
-- **Are personal cards indexed in search engines?** No. Individual `/c/...` card links include `noindex, nofollow` and are disallowed in `robots.txt`.
+- **Are personal cards indexed in search engines?** No. Individual `/c/...` card links include `<meta name="robots" content="noindex, nofollow">` so search engines do not index private wishes while still allowing WhatsApp/Instagram link previews.
 - **Does it track personal data?** No IP addresses, cookies, or tracking profiles are stored. Visitor analytics use cookie-free Cloudflare Web Analytics.
