@@ -4,8 +4,8 @@ Make your friend their own tiny New Year planet. Type their name, pick a buddy, 
 
 ## Live Site
 
-- **Live URL:** https://wishplanet.teja1616150.workers.dev/
-- Hosted on **Cloudflare Workers Static Assets** (free and unlimited static asset requests), auto-deployed from `main` via GitHub.
+- **Live URL:** https://tinywishplanet.pages.dev/
+- Hosted on **Cloudflare Pages** (free and unlimited static asset requests), auto-deployed from `main` via GitHub.
 - If you attach a custom domain later, update `og:url`, `og:image`, and `twitter:image` in `src/page.html`, run `python build.py`, and push.
 
 ## Send a card
