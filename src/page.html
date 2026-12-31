@@ -53,15 +53,23 @@ h1 { margin: 0; text-align: center; font: 800 29px/1.1 var(--round); text-wrap: 
 .sub { margin: 0 0 4px; text-align: center; font: 700 18px/1.2 var(--cute); color: var(--soft); text-wrap: balance; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .field { display: block; margin-top: 6px; min-width: 0; }
-.field > span { display: block; font: 700 18px/1.15 var(--cute); margin: 0 0 2px 6px; }
+.field > span, .field-row > label { display: block; font: 700 18px/1.15 var(--cute); margin: 0 0 2px 6px; }
+.field-row { display: flex; align-items: baseline; justify-content: space-between; margin-right: 4px; }
+.field-undo { font: 700 15px/1 var(--cute); color: var(--pink); background: none; border: 0; padding: 0 2px; cursor: pointer; text-decoration: underline; }
+.field-undo:hover { color: var(--ink); }
 input { width: 100%; min-width: 0; box-sizing: border-box; font: 600 17px/1.3 var(--round); color: var(--ink); background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; padding: 7px 11px; -webkit-user-select: text; user-select: text; }
 input::placeholder { color: #b6a5cd; font-weight: 500; }
 .pets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
 .pet { aspect-ratio: 1; padding: 0; border: 2.5px solid var(--ink); border-radius: 18px; background: var(--lilac); cursor: pointer; overflow: hidden; transition: transform .2s; }
 .pet canvas { display: block; width: 100%; height: 100%; }
 .pet[aria-pressed=true] { background: var(--sun); box-shadow: 0 4px 0 var(--ink); transform: translateY(-3px) rotate(-4deg); }
-.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 7px 0 11px; }
-.chip { font: 700 16px/1 var(--cute); color: var(--ink); background: var(--lilac); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 9px 5px; cursor: pointer; }
+.chips-label { margin: 5px 0 0; text-align: center; font: 700 14px/1.15 var(--cute); color: var(--soft); }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 4px 0 11px; }
+.chip { font: 700 15px/1 var(--cute); color: var(--ink); background: var(--lilac); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 8px 5px; cursor: pointer; transition: background .15s, transform .15s; }
+.chip[aria-pressed=true] { background: var(--sun); box-shadow: 0 2px 0 var(--ink); transform: translateY(-1px); }
+.chip.armed { background: #ffe599; border-style: dashed; }
+.wish-guard { animation: wishshake .28s ease-in-out; }
+@keyframes wishshake { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-4px); } 70% { transform: translateX(4px); } }
 .fine { margin: 6px 0 0; font: 600 13px/1.35 var(--round); color: var(--soft); text-align: center; }
 
 #envelope { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 16px; box-sizing: border-box; text-align: center; background: radial-gradient(90% 60% at 50% 45%, rgba(91,66,160,.2), rgba(25,17,62,.6)); transition: opacity .45s; }
@@ -134,12 +142,13 @@ body.wide #foot { position: absolute; right: max(32px, env(safe-area-inset-right
   h1 { font-size: 24px; }
   .sub, #hint { display: none; }
   .field { margin-top: 3px; }
-  .field > span { font-size: 16px; }
+  .field > span, .field-row > label { font-size: 16px; }
   input { padding: 4px 10px; }
   .pets { gap: 6px; }
   .pet { aspect-ratio: 5 / 4.4; border-radius: 14px; }
   .pet canvas { object-fit: contain; }
-  .chips { margin: 5px 0 8px; }
+  .chips-label { margin-top: 3px; font-size: 13px; }
+  .chips { margin: 3px 0 8px; }
   .btn.wide { font-size: 22px; min-height: 44px; }
   #party { padding-top: calc(46px + env(safe-area-inset-top, 0px)); }
   .hny { font-size: 30px; }
@@ -156,7 +165,7 @@ body.wide #foot { position: absolute; right: max(32px, env(safe-area-inset-right
   #form { margin: auto 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #envArt, .ch, #bubble, .note.bump { animation: none; }
+  #envArt, .ch, #bubble, .note.bump, .wish-guard { animation: none; }
 }
 </style>
 <canvas id="gl" aria-label="A tiny planet under a night sky, with a friendly animal, a little house, a tree with lights and presents"></canvas>
@@ -173,8 +182,9 @@ body.wide #foot { position: absolute; right: max(32px, env(safe-area-inset-right
       <label class="field"><span>Your name</span><input id="fFrom" type="text" maxlength="18" placeholder="Ravi" autocomplete="off" autocapitalize="words" enterkeyhint="next"></label>
     </div>
     <div class="field" role="group" aria-label="Pick their buddy"><span>Pick their buddy</span><div id="pets" class="pets"></div></div>
-    <label class="field"><span>Your wish</span><input id="fWish" type="text" maxlength="90" autocomplete="off" enterkeyhint="done"></label>
-    <div id="chips" class="chips"></div>
+    <div class="field"><div class="field-row"><label for="fWish">Your wish</label><button type="button" id="wishUndo" class="field-undo" hidden>Undo</button></div><input id="fWish" type="text" maxlength="90" autocomplete="off" enterkeyhint="done"></div>
+    <p class="chips-label">Or replace with a quick wish:</p>
+    <div id="chips" class="chips" role="group" aria-label="Quick wish presets"></div>
     <button class="btn primary wide" type="submit">Make their planet ♥</button>
   </form>
 </div>

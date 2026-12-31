@@ -1,32 +1,99 @@
-# Tiny wish planet
+<div align="center">
 
-Make your friend their own tiny New Year planet. Type their name, pick a buddy, write a wish and send the link. They open an envelope, fireworks write their name in the sky, and there are presents to tap.
+<img src="preview.jpg" alt="Tiny Wish Planet — a cute 3D New Year greeting card" width="100%" />
 
-## Live Site
+# Tiny Wish Planet
 
-- **Live URL:** https://tinywishplanet.pages.dev/
-- Hosted on **Cloudflare Pages** (free and unlimited static asset requests), auto-deployed from `main` via GitHub.
-- If you attach a custom domain later, update `og:url`, `og:image`, and `twitter:image` in `src/page.html`, run `python build.py`, and push.
+Make your friend their own tiny 3D New Year planet.  
+Type their name, pick an adorable buddy, write a wish, and share a magic link.
 
-## Send a card
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-tinywishplanet.pages.dev-ff5c8f?style=for-the-badge)](https://tinywishplanet.pages.dev/)
+[![Hosted on Cloudflare Pages](https://img.shields.io/badge/Hosted%20on-Cloudflare%20Pages-f38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
+[![Built with Three.js](https://img.shields.io/badge/3D-Three.js-2c1a47?style=for-the-badge&logo=three.js&logoColor=white)](https://threejs.org/)
 
-1. Open your page.
-2. Type your friend's name and your name, pick a buddy and write a wish.
-3. Tap **Make their planet**, then **Open it** to preview or **Share now** to jump straight to sharing.
-4. Tap **Send on WhatsApp**, **Copy link**, **Share**, or **Save picture** (9:16 Story/Status poster).
+**[✨ Create a Tiny Planet Now →](https://tinywishplanet.pages.dev/)**
 
-The entire card is stored inside the URL hash (`#...`), so nothing is sent to or saved on a server. Anyone with the link can view the card.
+</div>
 
-## Show your Instagram name on every card
+---
 
-Edit `src/page.html`, find:
+## Features
 
-    window.MY_INSTA = "";
+- **5 Animated 3D Buddies** — Choose between **Bunny**, **Kitty**, **Panda**, **Puppy**, or **Penguin**, each with party hats, waving animations, blinking eyes, and sparklers.
+- **Fireworks That Spell Their Name** — Opening the animated envelope reveals a spinning 3D planet with fireworks that literally write your friend's name across the night sky.
+- **Interactive Tiny World** — Tap the buddy, open 3 surprise gift boxes (plus a bonus hug finale!), wake the sleepy moon, spin the stars, pop heart balloons, blow out the cake, flicker the cozy house lights, or tap the grass to plant flowers.
+- **Synthesized Music Box** — Plays *Auld Lang Syne* using the Web Audio API (no MP3 downloads required) with a mute toggle.
+- **Built for Sharing** — One-tap **Send on WhatsApp**, **Copy link**, native **Share**, and a **9:16 Story/Status poster image** (`1080×1920` JPEG) generator.
+- **Send One Back Loop** — Recipients get a pre-filled *"Send one back"* button with names automatically swapped.
+- **Automatic Countdown & Midnight Finale** — Counts down to the New Year in each viewer's local timezone and triggers a fireworks finale at midnight.
+- **Safe Quick-Wish Presets** — Quick wish pills clearly indicate presets and protect typed custom wishes with a two-tap replace guard + **Undo**.
+- **Privacy-First & Zero Backend** — The entire card lives inside the URL hash (`#...`). Nothing is stored on any server, and incoming tracking parameters (`fbclid`, `igsh`, `utm_*`) are automatically stripped when resharing.
 
-Put your handle between the quotes (e.g. `"@yourname"`), run `python build.py`, and commit + push.
+## How It Works
+
+1. Open **[tinywishplanet.pages.dev](https://tinywishplanet.pages.dev/)**.
+2. Enter your friend's name, your name, pick a buddy, and write a wish (or pick one of the quick wish presets).
+3. Tap **Make their planet ♥** — preview the envelope or hit **Share now** to jump straight to sharing.
+4. Send via **WhatsApp**, **Copy link**, **Share**, or save the **9:16 Story poster**.
+
+## Creator Credit (Optional)
+
+To show your Instagram handle on every card footer and saved Story poster, open `src/page.html`, set:
+
+```js
+window.MY_INSTA = "@yourname";
+```
+
+Then run `python build.py`, commit, and push. Leave it as `""` to keep cards clean without a handle.
+
+## Project Structure
+
+```text
+WishPlanet/
+├── index.html        # Built single-file bundle served to users
+├── preview.jpg       # 1200×630 Open Graph social share banner
+├── three.min.js      # Self-hosted Three.js r128 (with SRI CDN fallback)
+├── _headers          # Cloudflare Pages cache & security headers
+├── wrangler.jsonc    # Optional Wrangler config (Workers Static Assets)
+├── .assetsignore     # Excludes source/dev files from Workers assets
+├── build.py          # Joins src/* into index.html
+└── src/
+    ├── page.html     # HTML markup, styles, and meta tags
+    ├── 00-util.js    # Helpers, grapheme splitting, URL encoding
+    ├── 10-paint.js   # Toon shading, hand-drawn ink outlines, puffy shapes
+    ├── 20-buddy.js   # Procedural 3D buddies (bunny, kitty, panda, puppy, penguin)
+    ├── 30-world.js   # Planet, baked ground texture, house, tree, cake, moon, stars
+    ├── 40-fireworks.js # Particles, shaped bursts, and sky name writing
+    ├── 50-sound.js   # Web Audio API music box & sound effects
+    ├── 60-show.js    # Reveal choreography, gift surprises, midnight finale
+    ├── 70-ui.js      # Forms, envelope, sharing, quick-wish guard, poster export
+    └── 90-main.js    # Boot, font repaint, and adaptive frame loop
+```
 
 ## Development
 
-- Edit modular source files in `src/` and run `python build.py` to regenerate `index.html`.
-- Three.js (`r128`) is self-hosted in `three.min.js` (with an SRI-verified CDN fallback) for fast, reliable mobile loads.
-- `_headers` configures Cloudflare Pages edge caching and security headers.
+No npm build step required — just Python 3:
+
+```bash
+# Edit files in src/, then rebuild index.html:
+python build.py
+
+# Run locally:
+python -m http.server 8000
+```
+
+## Deployment
+
+Hosted on **[Cloudflare Pages](https://tinywishplanet.pages.dev/)** (free unlimited static requests, auto-deploys from `main`):
+
+- **Production branch:** `main`
+- **Build command:** `mkdir -p dist && cp index.html preview.jpg three.min.js _headers dist/`
+- **Build output directory:** `dist`
+
+> If you attach a custom domain later, update `og:url`, `og:image`, and `twitter:image` in `src/page.html`, run `python build.py`, and push so WhatsApp/Instagram link previews stay in sync.
+
+---
+
+<div align="center">
+Made with ♥ for New Year 2027 · <a href="https://tinywishplanet.pages.dev/">tinywishplanet.pages.dev</a>
+</div>

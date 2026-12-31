@@ -7,6 +7,17 @@ const UI = (() => {
   let role = "maker";   /* maker, preview (the sender checking), got (the friend) */
   let card = { to: "", from: "", pet: "bunny", wish: "", year: yearNow() };
   let bubbleAt = "bubble", bubbleTill = 0, posterBlob = null, opening = [], wasBefore = null, petsReady = false;
+  let armedChip = null, armTimer = 0, prevWish = "";
+  const clearArm = () => {
+    clearTimeout(armTimer);
+    if (armedChip) { armedChip.classList.remove("armed"); armedChip = null; }
+  };
+  const syncChips = () => {
+    const val = $("fWish").value.trim(), y = yearNow();
+    $("chips").querySelectorAll("button").forEach((b, i) => {
+      b.setAttribute("aria-pressed", String(val === CHIPS[i][1](y)));
+    });
+  };
 
   const CHIPS = [["Cake and cuddles", y => `May ${y} be full of cake and cuddles.`], ["Big dreams", () => "May all your big dreams come true."],
     ["Happy days", () => "May every single day make you smile."], ["Friends forever", () => "I hope we stay friends forever."]];
@@ -52,6 +63,8 @@ const UI = (() => {
     role = "maker";
     ensurePets();
     screen("maker");
+    clearArm();
+    syncChips();
     Sound.stopMusic();
     Show.maker();
     World.setCard(clean($("fTo").value, 18), yearNow());
@@ -407,10 +420,51 @@ const UI = (() => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "chip";
+      btn.setAttribute("aria-pressed", "false");
       btn.textContent = label;
-      btn.onclick = () => { $("fWish").value = text(yearNow()); Sound.unlock(); Sound.pop(1); };
+      btn.onclick = () => {
+        Sound.unlock();
+        const preset = text(yearNow()), cur = $("fWish").value.trim();
+        const isPreset = CHIPS.some(([, fn]) => fn(yearNow()) === cur);
+        if (cur === preset) { clearArm(); Sound.pop(1); return; }
+        if (!cur || isPreset || armedChip === btn) {
+          if (cur && !isPreset) { prevWish = $("fWish").value; $("wishUndo").hidden = false; toast("Wish swapped — tap Undo anytime", 2200); }
+          else { prevWish = ""; $("wishUndo").hidden = true; }
+          clearArm();
+          $("fWish").value = preset;
+          syncChips();
+          Sound.pop(1);
+          return;
+        }
+        clearArm();
+        armedChip = btn;
+        btn.classList.add("armed");
+        const input = $("fWish");
+        input.classList.remove("wish-guard");
+        void input.offsetWidth;
+        input.classList.add("wish-guard");
+        toast("Replaces your wish — tap again to swap", 3200);
+        armTimer = setTimeout(clearArm, 4000);
+      };
       $("chips").appendChild(btn);
     });
+    $("fWish").addEventListener("input", () => {
+      clearArm();
+      prevWish = "";
+      $("wishUndo").hidden = true;
+      syncChips();
+    });
+    $("wishUndo").onclick = e => {
+      e.preventDefault();
+      if (!prevWish) return;
+      $("fWish").value = prevWish;
+      prevWish = "";
+      $("wishUndo").hidden = true;
+      clearArm();
+      syncChips();
+      Sound.pop(1);
+      toast("Your wish is back");
+    };
     $("fWish").placeholder = CHIPS[0][1](yearNow());
     $("fFrom").value = store.get("from", "");
     let typing = 0;
@@ -438,8 +492,8 @@ const UI = (() => {
     $("btnShareLink").onclick = () => { navigator.share({ text: message(), url: linkFor(card) }).catch(() => {}); };
     $("btnPicture").onclick = showPicture;
     $("btnEdit").onclick = toMaker;
-    $("btnNew").onclick = () => { forgetLink(); $("fTo").value = ""; $("fWish").value = ""; $("fFrom").value = store.get("from", ""); pickPet(card.pet, false); toMaker(); };
-    $("btnBack").onclick = () => { forgetLink(); $("fTo").value = card.from; $("fFrom").value = card.to; $("fWish").value = ""; toMaker(); };
+    $("btnNew").onclick = () => { forgetLink(); $("fTo").value = ""; $("fWish").value = ""; prevWish = ""; $("wishUndo").hidden = true; $("fFrom").value = store.get("from", ""); pickPet(card.pet, false); toMaker(); };
+    $("btnBack").onclick = () => { forgetLink(); $("fTo").value = card.from; $("fFrom").value = card.to; $("fWish").value = ""; prevWish = ""; $("wishUndo").hidden = true; toMaker(); };
     $("posterSave").onclick = savePicture;
     $("posterShare").onclick = () => { navigator.share({ files: [new File([posterBlob], fileName(), { type: "image/jpeg" })] }).catch(() => {}); };
     $("posterClose").onclick = () => { $("poster").hidden = true; };
