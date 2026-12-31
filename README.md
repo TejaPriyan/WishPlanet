@@ -27,8 +27,8 @@ Type their name, pick an adorable buddy, write a wish, and share a magic link.
 - **Send One Back Loop** — Recipients get a pre-filled *"Send one back"* button with names automatically swapped.
 - **Automatic Countdown & Midnight Finale** — Counts down to the New Year in each viewer's local timezone and triggers a fireworks finale at midnight.
 - **Safe Quick-Wish Presets** — Quick wish pills clearly indicate presets and protect typed custom wishes with a two-tap replace guard + **Undo**.
-- **Privacy-First Analytics** — Uses cookie-free **Cloudflare Web Analytics** for visitor stats and anonymous aggregate event counters (`cards_created`, `envelopes_opened`, `wa_shares`, `link_copy`, `native_share`, `poster_saved`) in Cloudflare D1 — **zero names, wishes, or personal data are ever stored**.
-- **Zero Card Storage** — The entire card lives inside the URL hash (`#p...`), and incoming tracking parameters (`fbclid`, `igsh`, `utm_*`) are automatically stripped when resharing.
+- **Ultra-Short Links + Personalized Previews** — Creates 6-character links like `tinywishplanet.pages.dev/c/k8x2mP` stored in Cloudflare D1 with personalized Instagram/WhatsApp preview titles (*"Neha made Teja a tiny planet ✨"*). Automatically falls back to compact `#p...` hash links if offline or over quota, and still reads legacy `#to=...` links.
+- **Privacy-First Analytics** — Uses cookie-free **Cloudflare Web Analytics** for visitor stats and anonymous aggregate event counters (`card_created`, `envelope_opened`, `wa_share`, `link_copy`, `native_share`, `poster_saved`) in Cloudflare D1 — zero IP addresses or tracking profiles stored.
 
 ## How It Works
 

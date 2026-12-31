@@ -21,6 +21,8 @@ const UI = (() => {
   let card = { to: "", from: "", pet: "bunny", wish: "", year: yearNow() };
   let bubbleAt = "bubble", bubbleTill = 0, posterBlob = null, opening = [], wasBefore = null, petsReady = false;
   let armedChip = null, armTimer = 0, prevWish = "";
+  let shortUrl = "", shortKey = "", shortPromise = null;
+  const cardKey = c => JSON.stringify([c.to, c.from, c.pet, c.wish, c.year]);
   const clearArm = () => {
     clearTimeout(armTimer);
     if (armedChip) { armedChip.classList.remove("armed"); armedChip = null; }
@@ -104,6 +106,14 @@ const UI = (() => {
     } catch (e) { return null; }
   }
   function readLink() {
+    const inline = $("wp-card");
+    if (inline && inline.textContent) {
+      try {
+        const d = JSON.parse(inline.textContent);
+        const to = clean(d.to, 18);
+        if (to) return { to, from: clean(d.from, 18), pet: BUDDIES.some(b => b.id === d.pet) ? d.pet : "bunny", wish: clean(d.wish, 90), year: Number(d.year) || yearNow() };
+      } catch (e) { /* fall through to hash */ }
+    }
     const hash = location.hash.replace(/^#/, "");
     if (!hash) return null;
     if (hash[0] === "p" && !hash.includes("=")) return unpackCard(hash.slice(1));
@@ -113,9 +123,40 @@ const UI = (() => {
     if (!to) return null;
     return { to, from: clean(p.get("from"), 18), pet: BUDDIES.some(b => b.id === p.get("pet")) ? p.get("pet") : "bunny", wish: clean(p.get("wish"), 90), year: yearNow() };
   }
-  const linkFor = c => (location.origin + location.pathname) + "#" + packCard(c);
+  const linkFor = c => (shortUrl && shortKey === cardKey(c)) ? shortUrl : (location.origin + "/#" + packCard(c));
   const message = () => `${card.to}, I made you a tiny planet \u2728\nOpen it:`;
-  function forgetLink() { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* the preview frame may not allow it */ } }
+  function forgetLink() { try { history.replaceState(null, "", "/"); } catch (e) { /* the preview frame may not allow it */ } }
+  function refreshShareLinks() {
+    if (role !== "preview" || !online) return;
+    const url = linkFor(card);
+    $("wa").href = "https://wa.me/?text=" + encodeURIComponent(message() + " " + url);
+    if (!$("linkBox").hidden) $("linkBox").value = url;
+  }
+  function createShortLink(c) {
+    const key = cardKey(c);
+    if (shortUrl && shortKey === key) return Promise.resolve(shortUrl);
+    if (!trackable) { shortUrl = ""; shortKey = ""; shortPromise = null; return Promise.resolve(""); }
+    shortUrl = "";
+    shortKey = key;
+    const p = fetch("/api/create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ to: c.to, from: c.from, pet: c.pet, wish: c.wish, year: c.year }),
+    })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (d && typeof d.url === "string" && shortKey === key) {
+          shortUrl = d.url;
+          refreshShareLinks();
+          return shortUrl;
+        }
+        return "";
+      })
+      .catch(() => "")
+      .finally(() => { if (shortPromise === p) shortPromise = null; });
+    shortPromise = p;
+    return p;
+  }
 
   function cancelOpening() { opening.forEach(clearTimeout); opening = []; }
   function screen(name) {
@@ -265,7 +306,7 @@ const UI = (() => {
     $("btnBack").hidden = !(got && card.from);
     $("linkBox").hidden = true;
     if (role === "preview" && online) {
-      $("wa").href = "https://wa.me/?text=" + encodeURIComponent(message() + " " + linkFor(card));
+      refreshShareLinks();
       $("btnShareLink").hidden = !navigator.share;
     }
     $("credit").textContent = MY ? `made with \u2665 by ${MY}` : "made with \u2665";
@@ -465,10 +506,12 @@ const UI = (() => {
     toast("Press and hold to copy the link");
     layout();
   }
-  function copyLink() {
+  async function copyLink() {
     track("link_copy");
+    if (shortPromise) await Promise.race([shortPromise, new Promise(r => setTimeout(r, 900))]);
+    const url = linkFor(card);
     if (!navigator.clipboard) { showLinkBox(); return; }
-    navigator.clipboard.writeText(linkFor(card)).then(() => toast("Link copied"), showLinkBox);
+    navigator.clipboard.writeText(url).then(() => toast("Link copied"), showLinkBox);
   }
 
   /* ---- wiring ---- */
@@ -590,6 +633,7 @@ const UI = (() => {
       if (document.activeElement) document.activeElement.blur();
       role = "preview";
       track("card_created");
+      createShortLink(card);
       toEnvelope();
     });
 
