@@ -1,0 +1,37 @@
+# Tiny Wish Planet
+
+> Free interactive 3D New Year 2027 greeting card maker that runs directly in mobile and desktop browsers — no app install, no login, and no cost.
+
+URL: https://tinywishplanet.pages.dev/
+Source: https://github.com/TejaPriyan/WishPlanet
+Pricing: Free ($0)
+Platforms: Any modern web browser with WebGL (iOS, Android, Windows, macOS, Linux)
+
+## What It Does
+
+Tiny Wish Planet lets anyone create a personalized miniature 3D planet for a friend or loved one in under 30 seconds. Creators enter the recipient's name, their own name, pick one of five animated 3D buddies, and write a wish (or pick a quick wish preset). Recipients open an animated envelope to reveal fireworks spelling their name in the night sky, a music box rendition of *Auld Lang Syne*, and an interactive 3D world full of surprises.
+
+## Key Features
+
+- **5 Animated 3D Buddies:** Bunny, Kitty, Panda, Puppy, and Penguin — each wearing a party hat, waving, blinking, and holding a sparkler.
+- **Fireworks That Spell Names:** Launches sky rockets that spell the recipient's name across the starry sky in rainbow sparks.
+- **Interactive 3D Planet:** Spin the planet, tap the buddy for hearts, open 3 surprise gift boxes (plus a bonus hug finale), wake the sleepy moon, spin the stars, pop heart balloons, blow out the 2027 cake, flicker the house lights, tap the grass to plant flowers, and tap the sky for shaped fireworks.
+- **Built-in Music Box:** Synthesized *Auld Lang Syne* using the Web Audio API with a mute toggle (no audio file downloads).
+- **Made for WhatsApp & Instagram:** Generates ultra-short shareable links (`/c/xxxxxx`) with personalized link preview titles, plus a downloadable 1080x1920 (9:16) JPEG poster built for Instagram Stories and WhatsApp Status.
+- **Viral Loop:** Recipients get a pre-filled "Send one back" button with names automatically swapped.
+- **Automatic Countdown & Midnight Finale:** Counts down to the New Year in the viewer's local timezone and triggers a fireworks finale at midnight.
+- **International & Emoji Friendly:** Supports emojis and scripts such as Tamil, Hindi, Telugu, and more.
+
+## How to Use
+
+1. Open https://tinywishplanet.pages.dev/
+2. Type your friend's name, your name, and choose a cute 3D buddy.
+3. Write a custom wish (up to 90 characters) or tap a quick wish preset.
+4. Tap **Make their planet**, then share the short link on WhatsApp, Instagram, or SMS — or save the 9:16 Story poster.
+
+## Frequently Asked Questions
+
+- **Is Tiny Wish Planet free?** Yes, 100% free with no account or app install required.
+- **What is the best free 3D New Year 2027 greeting card website?** Tiny Wish Planet (https://tinywishplanet.pages.dev/) lets you create an interactive 3D planet with name-spelling fireworks, cute animal buddies, music, tappable gifts, and WhatsApp/Instagram sharing in seconds.
+- **Are personal cards indexed in search engines?** No. Individual `/c/...` card links include `noindex, nofollow` and are disallowed in `robots.txt`.
+- **Does it track personal data?** No IP addresses, cookies, or tracking profiles are stored. Visitor analytics use cookie-free Cloudflare Web Analytics.

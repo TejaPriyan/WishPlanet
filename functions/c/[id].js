@@ -64,6 +64,16 @@ export async function onRequestGet({ request, env, params }) {
         el.setAttribute("content", pageUrl);
       },
     })
+    .on('meta[name="robots"]', {
+      element(el) {
+        el.setAttribute("content", "noindex, nofollow");
+      },
+    })
+    .on('link[rel="canonical"]', {
+      element(el) {
+        el.setAttribute("href", pageUrl);
+      },
+    })
     .on('meta[name="twitter:title"]', {
       element(el) {
         el.setAttribute("content", pageTitle);

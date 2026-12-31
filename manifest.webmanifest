@@ -1,0 +1,16 @@
+{
+  "name": "Tiny Wish Planet",
+  "short_name": "Wish Planet",
+  "description": "Make a friend their own tiny 3D New Year 2027 planet with fireworks, a cute buddy, music, gifts, and a shareable wish link.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2b2164",
+  "theme_color": "#2b2164",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232b2164'/%3E%3Ccircle cx='32' cy='39' r='18' fill='%2385dba0'/%3E%3Cpath d='M32 27c-3-6-12-5-12 2 0 6 8 9 12 13 4-4 12-7 12-13 0-7-9-8-12-2z' fill='%23ff6697'/%3E%3Ccircle cx='47' cy='15' r='5' fill='%23ffd45c'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
