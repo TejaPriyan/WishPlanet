@@ -46,8 +46,10 @@ body { margin: 0; overflow: hidden; background: #2b2164; color: var(--ink); font
 #mute { position: fixed; z-index: 6; top: calc(8px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: 40px; height: 40px; min-height: 40px; padding: 0; }
 
 .card { pointer-events: auto; position: relative; box-sizing: border-box; width: 100%; max-width: 420px; background: var(--paper); border: 3px solid var(--ink); border-radius: 26px; box-shadow: 0 6px 0 var(--ink); padding: 14px; }
-#maker { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; pointer-events: none; box-sizing: border-box; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+#maker { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; pointer-events: none; box-sizing: border-box; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 body.wide #maker { justify-content: center; align-items: flex-end; padding-right: max(32px, env(safe-area-inset-right, 0px)); }
+#maker.collapsed { justify-content: flex-end; align-items: center; padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#maker.collapsed #form { display: none; }
 #form::before { content: ""; position: absolute; left: 50%; top: -12px; width: 96px; height: 20px; transform: translateX(-50%) rotate(-3deg); background: repeating-linear-gradient(45deg, #ffc3d6 0 8px, #fff 8px 16px); border: 2px solid var(--ink); border-radius: 5px; }
 h1 { margin: 0; text-align: center; font: 800 29px/1.1 var(--round); text-wrap: balance; }
 .sub { margin: 0 0 4px; text-align: center; font: 700 18px/1.2 var(--cute); color: var(--soft); text-wrap: balance; }
@@ -102,7 +104,17 @@ input::placeholder { color: #b6a5cd; font-weight: 500; }
 .ch { display: inline-block; white-space: pre; text-shadow: 2.5px 0 var(--ink), -2.5px 0 var(--ink), 0 2.5px var(--ink), 0 -2.5px var(--ink), 1.8px 1.8px var(--ink), -1.8px 1.8px var(--ink), 1.8px -1.8px var(--ink), -1.8px -1.8px var(--ink), 0 6px var(--ink); animation: popin .6s cubic-bezier(.3,1.7,.5,1) both; animation-delay: calc(var(--i) * .045s); }
 .wait .ch { animation: none; opacity: 0; }
 @keyframes popin { 0% { transform: translateY(24px) scale(.3) rotate(-14deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
-#foot { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+#foot { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#footBody { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+#foot.collapsed #footBody { display: none; }
+.drawer-tab { pointer-events: auto; position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 60px; height: 26px; padding: 0 12px; background: var(--paper); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 var(--ink); font: 700 16px/1 var(--cute); cursor: pointer; touch-action: none; transition: opacity .35s, transform .2s, background .15s; }
+.drawer-tab:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.drawer-tab svg { display: block; transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
+.drawer-tab[aria-expanded=false] { height: 34px; padding: 0 16px; background: var(--sun); }
+.drawer-tab[aria-expanded=false] svg { transform: rotate(180deg); }
+.drawer-tab[aria-expanded=false] .drawer-label { display: inline !important; }
+#maker .drawer-tab[aria-expanded=true] { margin-bottom: 10px; }
+#foot .drawer-tab[aria-expanded=true] { margin-bottom: 4px; }
 .note, #bars, #hint { transition: opacity .4s, transform .5s cubic-bezier(.3,1.5,.5,1); }
 .note { pointer-events: auto; box-sizing: border-box; max-width: 100%; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); padding: 6px 16px 4px; text-align: center; transform: rotate(-1.2deg); }
 .note p { margin: 0; font: 700 21px/1.18 var(--cute); overflow-wrap: anywhere; text-wrap: balance; }
@@ -136,6 +148,8 @@ input::placeholder { color: #b6a5cd; font-weight: 500; }
 body.wide #party { display: block; padding: 0; }
 body.wide #head { position: absolute; left: 0; right: 420px; top: calc(34px + env(safe-area-inset-top, 0px)); }
 body.wide #foot { position: absolute; right: max(32px, env(safe-area-inset-right, 0px)); top: 50%; width: 370px; margin-top: -10px; translate: 0 -50%; }
+body.wide #party.collapsed #head { right: 0; }
+body.wide #foot.collapsed { right: auto; left: 50%; top: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: auto; margin-top: 0; translate: -50% 0; }
 
 @media (max-height: 720px) {
   .card { padding: 10px 12px 12px; }
@@ -174,6 +188,10 @@ body.wide #foot { position: absolute; right: max(32px, env(safe-area-inset-right
 <button id="mute" class="btn" type="button" aria-label="Sound on or off"></button>
 
 <div id="maker" hidden>
+  <button type="button" id="makerToggle" class="drawer-tab" aria-expanded="true" aria-controls="form" aria-label="Hide form to see the planet">
+    <svg viewBox="0 0 24 14" width="18" height="11" aria-hidden="true"><path d="M3 3l9 8 9-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="drawer-label" hidden>Show form</span>
+  </button>
   <form class="card" id="form" autocomplete="off" novalidate>
     <h1>Tiny wish planet</h1>
     <p class="sub">A tiny New Year world for your friend</p>
@@ -220,19 +238,25 @@ body.wide #foot { position: absolute; right: max(32px, env(safe-area-inset-right
     <p id="who" class="who"></p>
   </div>
   <div id="foot">
-    <div id="note" class="note"><p id="noteText"></p><small id="noteBy"></small></div>
-    <p id="hint">Tap the buddy, gifts, moon or sky</p>
-    <div id="bars">
-      <div class="row" id="barGot"><button type="button" class="btn primary" id="btnBack">Send one back</button></div>
-      <div id="barSend">
-        <div class="row"><a class="btn wa" id="wa" href="#" target="_blank" rel="noopener"><span><span class="long">Send on </span>WhatsApp</span></a></div>
-        <div class="row"><button type="button" class="btn sun" id="btnCopy">Copy link</button><button type="button" class="btn" id="btnShareLink">Share</button></div>
+    <button type="button" id="footToggle" class="drawer-tab" aria-expanded="true" aria-controls="footBody" aria-label="Hide wish to see the planet">
+      <svg viewBox="0 0 24 14" width="18" height="11" aria-hidden="true"><path d="M3 3l9 8 9-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="drawer-label" hidden>Show wish</span>
+    </button>
+    <div id="footBody">
+      <div id="note" class="note"><p id="noteText"></p><small id="noteBy"></small></div>
+      <p id="hint">Tap the buddy, gifts, moon or sky</p>
+      <div id="bars">
+        <div class="row" id="barGot"><button type="button" class="btn primary" id="btnBack">Send one back</button></div>
+        <div id="barSend">
+          <div class="row"><a class="btn wa" id="wa" href="#" target="_blank" rel="noopener"><span><span class="long">Send on </span>WhatsApp</span></a></div>
+          <div class="row"><button type="button" class="btn sun" id="btnCopy">Copy link</button><button type="button" class="btn" id="btnShareLink">Share</button></div>
+        </div>
+        <p class="fine" id="barSendNote">Once this page is online, you get a link to send here.</p>
+        <input id="linkBox" type="text" readonly hidden aria-label="The link to send">
+        <div class="row" id="barKeep"><button type="button" class="btn" id="btnPicture">Save picture</button><button type="button" class="btn" id="btnEdit">Change it</button><button type="button" class="btn" id="btnNew">Make one</button></div>
       </div>
-      <p class="fine" id="barSendNote">Once this page is online, you get a link to send here.</p>
-      <input id="linkBox" type="text" readonly hidden aria-label="The link to send">
-      <div class="row" id="barKeep"><button type="button" class="btn" id="btnPicture">Save picture</button><button type="button" class="btn" id="btnEdit">Change it</button><button type="button" class="btn" id="btnNew">Make one</button></div>
+      <p id="credit"></p>
     </div>
-    <p id="credit"></p>
   </div>
 </div>
 

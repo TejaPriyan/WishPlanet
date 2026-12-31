@@ -22,17 +22,86 @@ const UI = (() => {
   const CHIPS = [["Cake and cuddles", y => `May ${y} be full of cake and cuddles.`], ["Big dreams", () => "May all your big dreams come true."],
     ["Happy days", () => "May every single day make you smile."], ["Friends forever", () => "I hope we stay friends forever."]];
 
-  /* ---- the link carries the whole card, so nothing has to be stored anywhere ---- */
+  /* ---- the link carries the whole card compactly (and still reads old #to=... links) ---- */
+  const te = new TextEncoder(), td = new TextDecoder();
+  const toB64u = bytes => {
+    let s = "";
+    for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  };
+  const fromB64u = str => {
+    let s = str.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    const bin = atob(s), out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+  function packCard(c) {
+    const y = c.year || yearNow();
+    const petIdx = Math.max(0, BUDDIES.findIndex(b => b.id === c.pet));
+    let wishMode = 4, wishB = new Uint8Array(0);
+    if (c.wish) {
+      const exact = CHIPS.findIndex(([, fn]) => fn(y) === c.wish);
+      if (exact >= 0) wishMode = exact;
+      else {
+        const pref = CHIPS.findIndex(([, fn]) => c.wish.startsWith(fn(y)));
+        if (pref >= 0 && c.wish.length > CHIPS[pref][1](y).length) {
+          wishMode = 6;
+          const tail = te.encode(c.wish.slice(CHIPS[pref][1](y).length));
+          wishB = new Uint8Array(1 + tail.length);
+          wishB[0] = pref;
+          wishB.set(tail, 1);
+        } else {
+          wishMode = 5;
+          wishB = te.encode(c.wish);
+        }
+      }
+    }
+    const toB = te.encode(c.to), fromB = te.encode(c.from || "");
+    const parts = [new Uint8Array([petIdx | (wishMode << 3)]), toB];
+    if (fromB.length || wishB.length) parts.push(new Uint8Array([0]), fromB);
+    if (wishB.length) parts.push(new Uint8Array([0]), wishB);
+    const total = parts.reduce((n, a) => n + a.length, 0), buf = new Uint8Array(total);
+    let off = 0;
+    parts.forEach(a => { buf.set(a, off); off += a.length; });
+    return "p" + toB64u(buf);
+  }
+  function unpackCard(raw) {
+    try {
+      const bytes = fromB64u(raw);
+      if (bytes.length < 2) return null;
+      const header = bytes[0];
+      if ((header & 0xc0) !== 0) return null;
+      const petIdx = header & 7, wishMode = (header >> 3) & 7;
+      const i1 = bytes.indexOf(0, 1);
+      const toB = i1 === -1 ? bytes.slice(1) : bytes.slice(1, i1);
+      let fromB = new Uint8Array(0), wishB = new Uint8Array(0);
+      if (i1 !== -1) {
+        const i2 = bytes.indexOf(0, i1 + 1);
+        fromB = i2 === -1 ? bytes.slice(i1 + 1) : bytes.slice(i1 + 1, i2);
+        if (i2 !== -1) wishB = bytes.slice(i2 + 1);
+      }
+      const y = yearNow(), to = clean(td.decode(toB), 18);
+      if (!to) return null;
+      let wish = "";
+      if (wishMode >= 0 && wishMode < CHIPS.length) wish = CHIPS[wishMode][1](y);
+      else if (wishMode === 5) wish = clean(td.decode(wishB), 90);
+      else if (wishMode === 6 && wishB.length >= 1 && wishB[0] < CHIPS.length) wish = clean(CHIPS[wishB[0]][1](y) + td.decode(wishB.slice(1)), 90);
+      return { to, from: clean(td.decode(fromB), 18), pet: (BUDDIES[petIdx] || BUDDIES[0]).id, wish, year: y };
+    } catch (e) { return null; }
+  }
   function readLink() {
+    const hash = location.hash.replace(/^#/, "");
+    if (!hash) return null;
+    if (hash[0] === "p" && !hash.includes("=")) return unpackCard(hash.slice(1));
     let p;
-    try { p = new URLSearchParams(location.hash.replace(/^#/, "")); } catch (e) { return null; }
+    try { p = new URLSearchParams(hash); } catch (e) { return null; }
     const to = clean(p.get("to"), 18);
     if (!to) return null;
     return { to, from: clean(p.get("from"), 18), pet: BUDDIES.some(b => b.id === p.get("pet")) ? p.get("pet") : "bunny", wish: clean(p.get("wish"), 90), year: yearNow() };
   }
-  const linkFor = c => (location.origin + location.pathname) + "#" + [["to", c.to], ["from", c.from], ["wish", c.wish], ["pet", c.pet]]
-    .filter(q => q[1]).map(([k, v]) => k + "=" + enc(v)).join("&");
-  const message = () => `${card.to}, I made you a tiny planet \u2728 Open it:`;
+  const linkFor = c => (location.origin + location.pathname) + "#" + packCard(c);
+  const message = () => `${card.to}, I made you a tiny planet \u2728\nOpen it:`;
   function forgetLink() { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* the preview frame may not allow it */ } }
 
   function cancelOpening() { opening.forEach(clearTimeout); opening = []; }
@@ -58,11 +127,25 @@ const UI = (() => {
       $("pets").appendChild(btn);
     });
   }
+  function setFootCollapsed(on) {
+    $("foot").classList.toggle("collapsed", on);
+    $("party").classList.toggle("collapsed", on);
+    $("footToggle").setAttribute("aria-expanded", String(!on));
+    $("footToggle").setAttribute("aria-label", on ? "Show wish and buttons" : "Hide wish to see the planet");
+    layout();
+  }
+  function setMakerCollapsed(on) {
+    $("maker").classList.toggle("collapsed", on);
+    $("makerToggle").setAttribute("aria-expanded", String(!on));
+    $("makerToggle").setAttribute("aria-label", on ? "Show form" : "Hide form to see the planet");
+    layout();
+  }
   function toMaker() {
     cancelOpening();
     role = "maker";
     ensurePets();
     screen("maker");
+    setMakerCollapsed(false);
     clearArm();
     syncChips();
     Sound.stopMusic();
@@ -145,16 +228,18 @@ const UI = (() => {
     if (!card.to) return;
     const n = Math.max(5, graphemes(card.to).length + 1);
     const wide = document.body.classList.contains("wide");
-    const avail = wide ? Math.max(260, innerWidth - 420) : Math.min(innerWidth, 560);
+    const openRight = wide && !$("foot").classList.contains("collapsed");
+    const avail = openRight ? Math.max(260, innerWidth - 420) : Math.min(innerWidth, 560);
     $("who").style.fontSize = Math.min(64, (avail - 36) / (n * .6)) + "px";
   }
 
   function dressParty() {
     letters($("hny"), "Happy New Year,", false);
     letters($("who"), card.to + "!", true);
+    setFootCollapsed(false);
     sizeWho();
     setNote(card.wish || CHIPS[0][1](card.year), card.from ? `a wish from ${card.from}` : "a wish for you");
-    ["hny", "who", "note", "bars", "hint"].forEach(wait);
+    ["hny", "who", "footToggle", "note", "bars", "hint"].forEach(wait);
     const got = role === "got";
     $("barGot").hidden = !got;
     $("barSend").hidden = got || !online;
@@ -176,7 +261,7 @@ const UI = (() => {
   function onShow(what, o = {}) {
     if (what === "title") unwait("hny");
     else if (what === "name") unwait("who");
-    else if (what === "wish") unwait("note");
+    else if (what === "wish") { unwait("footToggle"); unwait("note"); }
     else if (what === "buttons") { unwait("bars"); unwait("hint"); layout(); }
     else if (what === "bubble") say(o.text, o.at, o.ms);
   }
@@ -207,13 +292,20 @@ const UI = (() => {
     document.body.classList.toggle("wide", wide);
     if (!$("party").hidden) sizeWho();
     if (!$("maker").hidden) {
-      const r = $("form").getBoundingClientRect();
-      if (wide) World.insets(60, 16, w - r.left + 8, 6.6);
-      else World.insets(44, h - r.top + 6, 0, 6.2);
+      if ($("maker").classList.contains("collapsed")) World.insets(60, 56, 0, 6.2);
+      else {
+        const r = $("form").getBoundingClientRect();
+        if (wide) World.insets(60, 16, w - r.left + 8, 6.6);
+        else World.insets(44, h - r.top + 38, 0, 6.2);
+      }
     } else if (!$("party").hidden) {
-      const head = $("head").getBoundingClientRect(), foot = $("foot").getBoundingClientRect();
-      if (wide) World.insets(head.bottom + 2, 20, w - foot.left + 8, 7);
-      else World.insets(head.bottom + 2, h - foot.top + 2, 0, 6.5);
+      const head = $("head").getBoundingClientRect();
+      if ($("foot").classList.contains("collapsed")) World.insets(head.bottom + 2, 56, 0, 6.2);
+      else {
+        const foot = $("foot").getBoundingClientRect();
+        if (wide) World.insets(head.bottom + 2, 20, w - foot.left + 8, 7);
+        else World.insets(head.bottom + 2, h - foot.top + 2, 0, 6.5);
+      }
     } else World.insets(80, 80, 0, 6.6);
   }
 
@@ -499,6 +591,28 @@ const UI = (() => {
     $("posterClose").onclick = () => { $("poster").hidden = true; };
     $("poster").addEventListener("click", e => { if (e.target === $("poster")) $("poster").hidden = true; });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("poster").hidden) $("poster").hidden = true; });
+
+    const bindDrawer = (id, getCollapsed, setCollapsed) => {
+      const el = $(id);
+      let startY = null, swiped = false;
+      el.addEventListener("pointerdown", e => { startY = e.clientY; swiped = false; });
+      el.addEventListener("pointermove", e => {
+        if (startY === null || swiped) return;
+        const dy = e.clientY - startY;
+        if (Math.abs(dy) > 22) { swiped = true; setCollapsed(dy > 0); Sound.unlock(); Sound.pop(dy > 0 ? 0 : 2); }
+      });
+      el.addEventListener("pointerup", () => { startY = null; });
+      el.addEventListener("pointercancel", () => { startY = null; });
+      el.addEventListener("click", () => {
+        if (swiped) { swiped = false; return; }
+        Sound.unlock();
+        const next = !getCollapsed();
+        setCollapsed(next);
+        Sound.pop(next ? 0 : 2);
+      });
+    };
+    bindDrawer("footToggle", () => $("foot").classList.contains("collapsed"), setFootCollapsed);
+    bindDrawer("makerToggle", () => $("maker").classList.contains("collapsed"), setMakerCollapsed);
 
     touch();
     window.addEventListener("resize", layout);

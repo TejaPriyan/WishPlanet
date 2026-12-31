@@ -52,8 +52,10 @@ body { margin: 0; overflow: hidden; background: #2b2164; color: var(--ink); font
 #mute { position: fixed; z-index: 6; top: calc(8px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: 40px; height: 40px; min-height: 40px; padding: 0; }
 
 .card { pointer-events: auto; position: relative; box-sizing: border-box; width: 100%; max-width: 420px; background: var(--paper); border: 3px solid var(--ink); border-radius: 26px; box-shadow: 0 6px 0 var(--ink); padding: 14px; }
-#maker { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; pointer-events: none; box-sizing: border-box; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+#maker { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; pointer-events: none; box-sizing: border-box; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 body.wide #maker { justify-content: center; align-items: flex-end; padding-right: max(32px, env(safe-area-inset-right, 0px)); }
+#maker.collapsed { justify-content: flex-end; align-items: center; padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#maker.collapsed #form { display: none; }
 #form::before { content: ""; position: absolute; left: 50%; top: -12px; width: 96px; height: 20px; transform: translateX(-50%) rotate(-3deg); background: repeating-linear-gradient(45deg, #ffc3d6 0 8px, #fff 8px 16px); border: 2px solid var(--ink); border-radius: 5px; }
 h1 { margin: 0; text-align: center; font: 800 29px/1.1 var(--round); text-wrap: balance; }
 .sub { margin: 0 0 4px; text-align: center; font: 700 18px/1.2 var(--cute); color: var(--soft); text-wrap: balance; }
@@ -108,7 +110,17 @@ input::placeholder { color: #b6a5cd; font-weight: 500; }
 .ch { display: inline-block; white-space: pre; text-shadow: 2.5px 0 var(--ink), -2.5px 0 var(--ink), 0 2.5px var(--ink), 0 -2.5px var(--ink), 1.8px 1.8px var(--ink), -1.8px 1.8px var(--ink), 1.8px -1.8px var(--ink), -1.8px -1.8px var(--ink), 0 6px var(--ink); animation: popin .6s cubic-bezier(.3,1.7,.5,1) both; animation-delay: calc(var(--i) * .045s); }
 .wait .ch { animation: none; opacity: 0; }
 @keyframes popin { 0% { transform: translateY(24px) scale(.3) rotate(-14deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
-#foot { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+#foot { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#footBody { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+#foot.collapsed #footBody { display: none; }
+.drawer-tab { pointer-events: auto; position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 60px; height: 26px; padding: 0 12px; background: var(--paper); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 var(--ink); font: 700 16px/1 var(--cute); cursor: pointer; touch-action: none; transition: opacity .35s, transform .2s, background .15s; }
+.drawer-tab:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.drawer-tab svg { display: block; transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
+.drawer-tab[aria-expanded=false] { height: 34px; padding: 0 16px; background: var(--sun); }
+.drawer-tab[aria-expanded=false] svg { transform: rotate(180deg); }
+.drawer-tab[aria-expanded=false] .drawer-label { display: inline !important; }
+#maker .drawer-tab[aria-expanded=true] { margin-bottom: 10px; }
+#foot .drawer-tab[aria-expanded=true] { margin-bottom: 4px; }
 .note, #bars, #hint { transition: opacity .4s, transform .5s cubic-bezier(.3,1.5,.5,1); }
 .note { pointer-events: auto; box-sizing: border-box; max-width: 100%; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); padding: 6px 16px 4px; text-align: center; transform: rotate(-1.2deg); }
 .note p { margin: 0; font: 700 21px/1.18 var(--cute); overflow-wrap: anywhere; text-wrap: balance; }
@@ -142,6 +154,8 @@ input::placeholder { color: #b6a5cd; font-weight: 500; }
 body.wide #party { display: block; padding: 0; }
 body.wide #head { position: absolute; left: 0; right: 420px; top: calc(34px + env(safe-area-inset-top, 0px)); }
 body.wide #foot { position: absolute; right: max(32px, env(safe-area-inset-right, 0px)); top: 50%; width: 370px; margin-top: -10px; translate: 0 -50%; }
+body.wide #party.collapsed #head { right: 0; }
+body.wide #foot.collapsed { right: auto; left: 50%; top: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: auto; margin-top: 0; translate: -50% 0; }
 
 @media (max-height: 720px) {
   .card { padding: 10px 12px 12px; }
@@ -182,6 +196,10 @@ body.wide #foot { position: absolute; right: max(32px, env(safe-area-inset-right
 <button id="mute" class="btn" type="button" aria-label="Sound on or off"></button>
 
 <div id="maker" hidden>
+  <button type="button" id="makerToggle" class="drawer-tab" aria-expanded="true" aria-controls="form" aria-label="Hide form to see the planet">
+    <svg viewBox="0 0 24 14" width="18" height="11" aria-hidden="true"><path d="M3 3l9 8 9-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="drawer-label" hidden>Show form</span>
+  </button>
   <form class="card" id="form" autocomplete="off" novalidate>
     <h1>Tiny wish planet</h1>
     <p class="sub">A tiny New Year world for your friend</p>
@@ -228,19 +246,25 @@ body.wide #foot { position: absolute; right: max(32px, env(safe-area-inset-right
     <p id="who" class="who"></p>
   </div>
   <div id="foot">
-    <div id="note" class="note"><p id="noteText"></p><small id="noteBy"></small></div>
-    <p id="hint">Tap the buddy, gifts, moon or sky</p>
-    <div id="bars">
-      <div class="row" id="barGot"><button type="button" class="btn primary" id="btnBack">Send one back</button></div>
-      <div id="barSend">
-        <div class="row"><a class="btn wa" id="wa" href="#" target="_blank" rel="noopener"><span><span class="long">Send on </span>WhatsApp</span></a></div>
-        <div class="row"><button type="button" class="btn sun" id="btnCopy">Copy link</button><button type="button" class="btn" id="btnShareLink">Share</button></div>
+    <button type="button" id="footToggle" class="drawer-tab" aria-expanded="true" aria-controls="footBody" aria-label="Hide wish to see the planet">
+      <svg viewBox="0 0 24 14" width="18" height="11" aria-hidden="true"><path d="M3 3l9 8 9-8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="drawer-label" hidden>Show wish</span>
+    </button>
+    <div id="footBody">
+      <div id="note" class="note"><p id="noteText"></p><small id="noteBy"></small></div>
+      <p id="hint">Tap the buddy, gifts, moon or sky</p>
+      <div id="bars">
+        <div class="row" id="barGot"><button type="button" class="btn primary" id="btnBack">Send one back</button></div>
+        <div id="barSend">
+          <div class="row"><a class="btn wa" id="wa" href="#" target="_blank" rel="noopener"><span><span class="long">Send on </span>WhatsApp</span></a></div>
+          <div class="row"><button type="button" class="btn sun" id="btnCopy">Copy link</button><button type="button" class="btn" id="btnShareLink">Share</button></div>
+        </div>
+        <p class="fine" id="barSendNote">Once this page is online, you get a link to send here.</p>
+        <input id="linkBox" type="text" readonly hidden aria-label="The link to send">
+        <div class="row" id="barKeep"><button type="button" class="btn" id="btnPicture">Save picture</button><button type="button" class="btn" id="btnEdit">Change it</button><button type="button" class="btn" id="btnNew">Make one</button></div>
       </div>
-      <p class="fine" id="barSendNote">Once this page is online, you get a link to send here.</p>
-      <input id="linkBox" type="text" readonly hidden aria-label="The link to send">
-      <div class="row" id="barKeep"><button type="button" class="btn" id="btnPicture">Save picture</button><button type="button" class="btn" id="btnEdit">Change it</button><button type="button" class="btn" id="btnNew">Make one</button></div>
+      <p id="credit"></p>
     </div>
-    <p id="credit"></p>
   </div>
 </div>
 
@@ -2246,17 +2270,86 @@ const UI = (() => {
   const CHIPS = [["Cake and cuddles", y => `May ${y} be full of cake and cuddles.`], ["Big dreams", () => "May all your big dreams come true."],
     ["Happy days", () => "May every single day make you smile."], ["Friends forever", () => "I hope we stay friends forever."]];
 
-  /* ---- the link carries the whole card, so nothing has to be stored anywhere ---- */
+  /* ---- the link carries the whole card compactly (and still reads old #to=... links) ---- */
+  const te = new TextEncoder(), td = new TextDecoder();
+  const toB64u = bytes => {
+    let s = "";
+    for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  };
+  const fromB64u = str => {
+    let s = str.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    const bin = atob(s), out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+  function packCard(c) {
+    const y = c.year || yearNow();
+    const petIdx = Math.max(0, BUDDIES.findIndex(b => b.id === c.pet));
+    let wishMode = 4, wishB = new Uint8Array(0);
+    if (c.wish) {
+      const exact = CHIPS.findIndex(([, fn]) => fn(y) === c.wish);
+      if (exact >= 0) wishMode = exact;
+      else {
+        const pref = CHIPS.findIndex(([, fn]) => c.wish.startsWith(fn(y)));
+        if (pref >= 0 && c.wish.length > CHIPS[pref][1](y).length) {
+          wishMode = 6;
+          const tail = te.encode(c.wish.slice(CHIPS[pref][1](y).length));
+          wishB = new Uint8Array(1 + tail.length);
+          wishB[0] = pref;
+          wishB.set(tail, 1);
+        } else {
+          wishMode = 5;
+          wishB = te.encode(c.wish);
+        }
+      }
+    }
+    const toB = te.encode(c.to), fromB = te.encode(c.from || "");
+    const parts = [new Uint8Array([petIdx | (wishMode << 3)]), toB];
+    if (fromB.length || wishB.length) parts.push(new Uint8Array([0]), fromB);
+    if (wishB.length) parts.push(new Uint8Array([0]), wishB);
+    const total = parts.reduce((n, a) => n + a.length, 0), buf = new Uint8Array(total);
+    let off = 0;
+    parts.forEach(a => { buf.set(a, off); off += a.length; });
+    return "p" + toB64u(buf);
+  }
+  function unpackCard(raw) {
+    try {
+      const bytes = fromB64u(raw);
+      if (bytes.length < 2) return null;
+      const header = bytes[0];
+      if ((header & 0xc0) !== 0) return null;
+      const petIdx = header & 7, wishMode = (header >> 3) & 7;
+      const i1 = bytes.indexOf(0, 1);
+      const toB = i1 === -1 ? bytes.slice(1) : bytes.slice(1, i1);
+      let fromB = new Uint8Array(0), wishB = new Uint8Array(0);
+      if (i1 !== -1) {
+        const i2 = bytes.indexOf(0, i1 + 1);
+        fromB = i2 === -1 ? bytes.slice(i1 + 1) : bytes.slice(i1 + 1, i2);
+        if (i2 !== -1) wishB = bytes.slice(i2 + 1);
+      }
+      const y = yearNow(), to = clean(td.decode(toB), 18);
+      if (!to) return null;
+      let wish = "";
+      if (wishMode >= 0 && wishMode < CHIPS.length) wish = CHIPS[wishMode][1](y);
+      else if (wishMode === 5) wish = clean(td.decode(wishB), 90);
+      else if (wishMode === 6 && wishB.length >= 1 && wishB[0] < CHIPS.length) wish = clean(CHIPS[wishB[0]][1](y) + td.decode(wishB.slice(1)), 90);
+      return { to, from: clean(td.decode(fromB), 18), pet: (BUDDIES[petIdx] || BUDDIES[0]).id, wish, year: y };
+    } catch (e) { return null; }
+  }
   function readLink() {
+    const hash = location.hash.replace(/^#/, "");
+    if (!hash) return null;
+    if (hash[0] === "p" && !hash.includes("=")) return unpackCard(hash.slice(1));
     let p;
-    try { p = new URLSearchParams(location.hash.replace(/^#/, "")); } catch (e) { return null; }
+    try { p = new URLSearchParams(hash); } catch (e) { return null; }
     const to = clean(p.get("to"), 18);
     if (!to) return null;
     return { to, from: clean(p.get("from"), 18), pet: BUDDIES.some(b => b.id === p.get("pet")) ? p.get("pet") : "bunny", wish: clean(p.get("wish"), 90), year: yearNow() };
   }
-  const linkFor = c => (location.origin + location.pathname) + "#" + [["to", c.to], ["from", c.from], ["wish", c.wish], ["pet", c.pet]]
-    .filter(q => q[1]).map(([k, v]) => k + "=" + enc(v)).join("&");
-  const message = () => `${card.to}, I made you a tiny planet \u2728 Open it:`;
+  const linkFor = c => (location.origin + location.pathname) + "#" + packCard(c);
+  const message = () => `${card.to}, I made you a tiny planet \u2728\nOpen it:`;
   function forgetLink() { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* the preview frame may not allow it */ } }
 
   function cancelOpening() { opening.forEach(clearTimeout); opening = []; }
@@ -2282,11 +2375,25 @@ const UI = (() => {
       $("pets").appendChild(btn);
     });
   }
+  function setFootCollapsed(on) {
+    $("foot").classList.toggle("collapsed", on);
+    $("party").classList.toggle("collapsed", on);
+    $("footToggle").setAttribute("aria-expanded", String(!on));
+    $("footToggle").setAttribute("aria-label", on ? "Show wish and buttons" : "Hide wish to see the planet");
+    layout();
+  }
+  function setMakerCollapsed(on) {
+    $("maker").classList.toggle("collapsed", on);
+    $("makerToggle").setAttribute("aria-expanded", String(!on));
+    $("makerToggle").setAttribute("aria-label", on ? "Show form" : "Hide form to see the planet");
+    layout();
+  }
   function toMaker() {
     cancelOpening();
     role = "maker";
     ensurePets();
     screen("maker");
+    setMakerCollapsed(false);
     clearArm();
     syncChips();
     Sound.stopMusic();
@@ -2369,16 +2476,18 @@ const UI = (() => {
     if (!card.to) return;
     const n = Math.max(5, graphemes(card.to).length + 1);
     const wide = document.body.classList.contains("wide");
-    const avail = wide ? Math.max(260, innerWidth - 420) : Math.min(innerWidth, 560);
+    const openRight = wide && !$("foot").classList.contains("collapsed");
+    const avail = openRight ? Math.max(260, innerWidth - 420) : Math.min(innerWidth, 560);
     $("who").style.fontSize = Math.min(64, (avail - 36) / (n * .6)) + "px";
   }
 
   function dressParty() {
     letters($("hny"), "Happy New Year,", false);
     letters($("who"), card.to + "!", true);
+    setFootCollapsed(false);
     sizeWho();
     setNote(card.wish || CHIPS[0][1](card.year), card.from ? `a wish from ${card.from}` : "a wish for you");
-    ["hny", "who", "note", "bars", "hint"].forEach(wait);
+    ["hny", "who", "footToggle", "note", "bars", "hint"].forEach(wait);
     const got = role === "got";
     $("barGot").hidden = !got;
     $("barSend").hidden = got || !online;
@@ -2400,7 +2509,7 @@ const UI = (() => {
   function onShow(what, o = {}) {
     if (what === "title") unwait("hny");
     else if (what === "name") unwait("who");
-    else if (what === "wish") unwait("note");
+    else if (what === "wish") { unwait("footToggle"); unwait("note"); }
     else if (what === "buttons") { unwait("bars"); unwait("hint"); layout(); }
     else if (what === "bubble") say(o.text, o.at, o.ms);
   }
@@ -2431,13 +2540,20 @@ const UI = (() => {
     document.body.classList.toggle("wide", wide);
     if (!$("party").hidden) sizeWho();
     if (!$("maker").hidden) {
-      const r = $("form").getBoundingClientRect();
-      if (wide) World.insets(60, 16, w - r.left + 8, 6.6);
-      else World.insets(44, h - r.top + 6, 0, 6.2);
+      if ($("maker").classList.contains("collapsed")) World.insets(60, 56, 0, 6.2);
+      else {
+        const r = $("form").getBoundingClientRect();
+        if (wide) World.insets(60, 16, w - r.left + 8, 6.6);
+        else World.insets(44, h - r.top + 38, 0, 6.2);
+      }
     } else if (!$("party").hidden) {
-      const head = $("head").getBoundingClientRect(), foot = $("foot").getBoundingClientRect();
-      if (wide) World.insets(head.bottom + 2, 20, w - foot.left + 8, 7);
-      else World.insets(head.bottom + 2, h - foot.top + 2, 0, 6.5);
+      const head = $("head").getBoundingClientRect();
+      if ($("foot").classList.contains("collapsed")) World.insets(head.bottom + 2, 56, 0, 6.2);
+      else {
+        const foot = $("foot").getBoundingClientRect();
+        if (wide) World.insets(head.bottom + 2, 20, w - foot.left + 8, 7);
+        else World.insets(head.bottom + 2, h - foot.top + 2, 0, 6.5);
+      }
     } else World.insets(80, 80, 0, 6.6);
   }
 
@@ -2723,6 +2839,28 @@ const UI = (() => {
     $("posterClose").onclick = () => { $("poster").hidden = true; };
     $("poster").addEventListener("click", e => { if (e.target === $("poster")) $("poster").hidden = true; });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("poster").hidden) $("poster").hidden = true; });
+
+    const bindDrawer = (id, getCollapsed, setCollapsed) => {
+      const el = $(id);
+      let startY = null, swiped = false;
+      el.addEventListener("pointerdown", e => { startY = e.clientY; swiped = false; });
+      el.addEventListener("pointermove", e => {
+        if (startY === null || swiped) return;
+        const dy = e.clientY - startY;
+        if (Math.abs(dy) > 22) { swiped = true; setCollapsed(dy > 0); Sound.unlock(); Sound.pop(dy > 0 ? 0 : 2); }
+      });
+      el.addEventListener("pointerup", () => { startY = null; });
+      el.addEventListener("pointercancel", () => { startY = null; });
+      el.addEventListener("click", () => {
+        if (swiped) { swiped = false; return; }
+        Sound.unlock();
+        const next = !getCollapsed();
+        setCollapsed(next);
+        Sound.pop(next ? 0 : 2);
+      });
+    };
+    bindDrawer("footToggle", () => $("foot").classList.contains("collapsed"), setFootCollapsed);
+    bindDrawer("makerToggle", () => $("maker").classList.contains("collapsed"), setMakerCollapsed);
 
     touch();
     window.addEventListener("resize", layout);
