@@ -3,4 +3,4 @@ Allow: /
 Disallow: /c/
 Disallow: /api/
 
-Sitemap: https://tinywishplanet.pages.dev/sitemap.xml
+Sitemap: https://wish.mylittlepet.in/sitemap.xml

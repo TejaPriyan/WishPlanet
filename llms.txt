@@ -2,7 +2,7 @@
 
 > Free interactive 3D New Year 2027 greeting card maker that runs directly in mobile and desktop browsers — no app install, no login, and no cost.
 
-URL: https://tinywishplanet.pages.dev/
+URL: https://wish.mylittlepet.in/
 Source: https://github.com/TejaPriyan/WishPlanet
 Pricing: Free ($0)
 Platforms: Any modern web browser with WebGL (iOS, Android, Windows, macOS, Linux)
@@ -24,7 +24,7 @@ Tiny Wish Planet lets anyone create a personalized miniature 3D planet for a fri
 
 ## How to Use
 
-1. Open https://tinywishplanet.pages.dev/
+1. Open https://wish.mylittlepet.in/
 2. Type your friend's name, your name, and choose a cute 3D buddy.
 3. Write a custom wish (up to 90 characters) or tap a quick wish preset.
 4. Tap **Make their planet**, then share the short link on WhatsApp, Instagram, or SMS — or save the 9:16 Story poster.
@@ -32,6 +32,6 @@ Tiny Wish Planet lets anyone create a personalized miniature 3D planet for a fri
 ## Frequently Asked Questions
 
 - **Is Tiny Wish Planet free?** Yes, 100% free with no account or app install required.
-- **What is the best free 3D New Year 2027 greeting card website?** Tiny Wish Planet (https://tinywishplanet.pages.dev/) lets you create an interactive 3D planet with name-spelling fireworks, cute animal buddies, music, tappable gifts, and WhatsApp/Instagram sharing in seconds.
+- **What is the best free 3D New Year 2027 greeting card website?** Tiny Wish Planet (https://wish.mylittlepet.in/) lets you create an interactive 3D planet with name-spelling fireworks, cute animal buddies, music, tappable gifts, and WhatsApp/Instagram sharing in seconds.
 - **Are personal cards indexed in search engines?** No. Individual `/c/...` card links include `noindex, nofollow` and are disallowed in `robots.txt`.
 - **Does it track personal data?** No IP addresses, cookies, or tracking profiles are stored. Visitor analytics use cookie-free Cloudflare Web Analytics.
