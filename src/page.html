@@ -252,6 +252,7 @@ input::placeholder { color: #b6a5cd; font-weight: 500; }
 .drawer-tab[aria-expanded=false] svg { transform: rotate(180deg); }
 .drawer-tab[aria-expanded=false] .drawer-label { display: inline !important; }
 #maker .drawer-tab[aria-expanded=true] { margin-bottom: 10px; }
+body.wide #maker:not(.collapsed) #makerToggle { margin-right: 180px; }
 #foot .drawer-tab[aria-expanded=true] { margin-bottom: 4px; }
 .note, #bars, #hint { transition: opacity .4s, transform .5s cubic-bezier(.3,1.5,.5,1); }
 .note { pointer-events: auto; box-sizing: border-box; max-width: 100%; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); padding: 6px 16px 4px; text-align: center; transform: rotate(-1.2deg); }
@@ -313,8 +314,8 @@ body.wide #foot.collapsed { right: auto; left: 50%; top: auto; bottom: calc(14px
   .long { display: none; }
 }
 @media (max-height: 540px) {
-  #maker { justify-content: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch; pointer-events: auto; padding-top: 52px; }
-  #form { margin: auto 0; }
+  #maker:not(.collapsed) { justify-content: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch; pointer-events: auto; padding-top: 52px; }
+  #maker:not(.collapsed) #form { margin: auto 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   #envArt, .ch, #bubble, .note.bump, .wish-guard { animation: none; }

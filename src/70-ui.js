@@ -106,26 +106,38 @@ const UI = (() => {
     } catch (e) { return null; }
   }
   function readLink() {
+    const hash = location.hash.replace(/^#/, "");
+    if (hash) {
+      if (hash[0] === "p" && !hash.includes("=")) return unpackCard(hash.slice(1));
+      let p;
+      try { p = new URLSearchParams(hash); } catch (e) { return null; }
+      const to = clean(p.get("to"), 18);
+      if (!to) return null;
+      return { to, from: clean(p.get("from"), 18), pet: BUDDIES.some(b => b.id === p.get("pet")) ? p.get("pet") : "bunny", wish: clean(p.get("wish"), 90), year: yearNow() };
+    }
     const inline = $("wp-card");
     if (inline && inline.textContent) {
       try {
         const d = JSON.parse(inline.textContent);
         const to = clean(d.to, 18);
         if (to) return { to, from: clean(d.from, 18), pet: BUDDIES.some(b => b.id === d.pet) ? d.pet : "bunny", wish: clean(d.wish, 90), year: Number(d.year) || yearNow() };
-      } catch (e) { /* fall through to hash */ }
+      } catch (e) { /* ignore malformed inline card */ }
     }
-    const hash = location.hash.replace(/^#/, "");
-    if (!hash) return null;
-    if (hash[0] === "p" && !hash.includes("=")) return unpackCard(hash.slice(1));
-    let p;
-    try { p = new URLSearchParams(hash); } catch (e) { return null; }
-    const to = clean(p.get("to"), 18);
-    if (!to) return null;
-    return { to, from: clean(p.get("from"), 18), pet: BUDDIES.some(b => b.id === p.get("pet")) ? p.get("pet") : "bunny", wish: clean(p.get("wish"), 90), year: yearNow() };
+    return null;
   }
   const linkFor = c => (shortUrl && shortKey === cardKey(c)) ? shortUrl : (location.origin + "/#" + packCard(c));
   const message = () => `${card.to}, I made you a tiny planet \u2728\nOpen it:`;
-  function forgetLink() { try { history.replaceState(null, "", "/"); } catch (e) { /* the preview frame may not allow it */ } }
+  const DEFAULT_TITLE = "Tiny Wish Planet — Free 3D New Year 2027 Greeting Card Maker";
+  function forgetLink() {
+    const inline = $("wp-card");
+    if (inline) inline.remove();
+    document.title = DEFAULT_TITLE;
+    try { history.replaceState(null, "", "/"); } catch (e) { /* the preview frame may not allow it */ }
+  }
+  async function readyLink(ms = 850) {
+    if (shortPromise) await Promise.race([shortPromise, new Promise(r => setTimeout(r, ms))]);
+    return linkFor(card);
+  }
   function refreshShareLinks() {
     if (role !== "preview" || !online) return;
     const url = linkFor(card);
@@ -508,8 +520,7 @@ const UI = (() => {
   }
   async function copyLink() {
     track("link_copy");
-    if (shortPromise) await Promise.race([shortPromise, new Promise(r => setTimeout(r, 900))]);
-    const url = linkFor(card);
+    const url = await readyLink(900);
     if (!navigator.clipboard) { showLinkBox(); return; }
     navigator.clipboard.writeText(url).then(() => toast("Link copied"), showLinkBox);
   }
@@ -641,15 +652,33 @@ const UI = (() => {
     $("btnOpen").onclick = openEnvelope;
     $("envSkip").onclick = skipEnvelope;
     $("envBack").onclick = toMaker;
-    $("wa").addEventListener("click", () => track("wa_share"));
+    $("wa").addEventListener("click", async e => {
+      track("wa_share");
+      if (!shortPromise) return;
+      e.preventDefault();
+      const url = await readyLink(800);
+      const href = "https://wa.me/?text=" + encodeURIComponent(message() + " " + url);
+      $("wa").href = href;
+      const win = window.open(href, "_blank", "noopener");
+      if (!win) location.href = href;
+    });
     $("btnCopy").onclick = copyLink;
-    $("btnShareLink").onclick = () => { track("native_share"); navigator.share({ text: message(), url: linkFor(card) }).catch(() => {}); };
+    $("btnShareLink").onclick = async () => {
+      track("native_share");
+      const url = await readyLink(650);
+      navigator.share({ text: message(), url }).catch(err => {
+        if (err && err.name !== "AbortError") copyLink();
+      });
+    };
     $("btnPicture").onclick = showPicture;
     $("btnEdit").onclick = toMaker;
     $("btnNew").onclick = () => { forgetLink(); $("fTo").value = ""; $("fWish").value = ""; prevWish = ""; $("wishUndo").hidden = true; $("fFrom").value = store.get("from", ""); pickPet(card.pet, false); toMaker(); };
     $("btnBack").onclick = () => { forgetLink(); $("fTo").value = card.from; $("fFrom").value = card.to; $("fWish").value = ""; prevWish = ""; $("wishUndo").hidden = true; toMaker(); };
     $("posterSave").onclick = savePicture;
-    $("posterShare").onclick = () => { navigator.share({ files: [new File([posterBlob], fileName(), { type: "image/jpeg" })] }).catch(() => {}); };
+    $("posterShare").onclick = () => {
+      track("poster_saved");
+      navigator.share({ files: [new File([posterBlob], fileName(), { type: "image/jpeg" })] }).catch(() => {});
+    };
     $("posterClose").onclick = () => { $("poster").hidden = true; };
     $("poster").addEventListener("click", e => { if (e.target === $("poster")) $("poster").hidden = true; });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("poster").hidden) $("poster").hidden = true; });

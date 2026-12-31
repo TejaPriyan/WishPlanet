@@ -22,14 +22,19 @@ export async function onRequestGet({ request, env }) {
   }
 
   const todayKey = new Date().toISOString().slice(0, 10);
-  const [{ results: totalRows }, { results: dailyRows }] = await Promise.all([
-    env.DB.prepare(
-      `SELECT event, SUM(count) AS total FROM daily_stats GROUP BY event`
-    ).all(),
-    env.DB.prepare(
-      `SELECT day, event, count FROM daily_stats ORDER BY day DESC, event ASC LIMIT 120`
-    ).all(),
-  ]);
+  let totalRows, dailyRows;
+  try {
+    [{ results: totalRows }, { results: dailyRows }] = await Promise.all([
+      env.DB.prepare(
+        `SELECT event, SUM(count) AS total FROM daily_stats GROUP BY event`
+      ).all(),
+      env.DB.prepare(
+        `SELECT day, event, count FROM daily_stats ORDER BY day DESC, event ASC LIMIT 120`
+      ).all(),
+    ]);
+  } catch {
+    return Response.json({ error: "stats_unavailable" }, { status: 503 });
+  }
 
   const totals = emptyMap();
   for (const r of totalRows || []) {
@@ -112,7 +117,7 @@ export async function onRequestGet({ request, env }) {
 <div class="wrap">
   <div class="card">
     <h1>Tiny Wish Planet · Stats</h1>
-    <p class="note">Anonymous totals only — zero names, wishes, or personal data stored. Refreshes every 30s.</p>
+    <p class="note">Anonymous aggregate event totals — no visitor IPs, cookies, or tracking profiles. Refreshes every 30s.</p>
     <div class="pill">Total shares: ${totalShares.toLocaleString("en-US")} · Shares/card: ${shareRate}%</div>
     <div class="grid">${cardsHtml}</div>
   </div>
