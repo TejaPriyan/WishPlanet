@@ -105,9 +105,20 @@ const UI = (() => {
       return { to, from: clean(td.decode(fromB), 18), pet: (BUDDIES[petIdx] || BUDDIES[0]).id, wish, year: y };
     } catch (e) { return null; }
   }
+  function shortCardId() {
+    const m = location.hash.match(/^#c\/([A-Za-z0-9]{4,12})$/);
+    return m ? m[1] : "";
+  }
+  function parseCardObj(d) {
+    if (!d || typeof d !== "object") return null;
+    const to = clean(d.to, 18);
+    if (!to) return null;
+    return { to, from: clean(d.from, 18), pet: BUDDIES.some(b => b.id === d.pet) ? d.pet : "bunny", wish: clean(d.wish, 90), year: Number(d.year) || yearNow() };
+  }
   function readLink() {
     const hash = location.hash.replace(/^#/, "");
     if (hash) {
+      if (/^c\/[A-Za-z0-9]{4,12}$/.test(hash)) return null;
       if (hash[0] === "p" && !hash.includes("=")) return unpackCard(hash.slice(1));
       let p;
       try { p = new URLSearchParams(hash); } catch (e) { return null; }
@@ -117,11 +128,8 @@ const UI = (() => {
     }
     const inline = $("wp-card");
     if (inline && inline.textContent) {
-      try {
-        const d = JSON.parse(inline.textContent);
-        const to = clean(d.to, 18);
-        if (to) return { to, from: clean(d.from, 18), pet: BUDDIES.some(b => b.id === d.pet) ? d.pet : "bunny", wish: clean(d.wish, 90), year: Number(d.year) || yearNow() };
-      } catch (e) { /* ignore malformed inline card */ }
+      try { return parseCardObj(JSON.parse(inline.textContent)); }
+      catch (e) { /* ignore malformed inline card */ }
     }
     return null;
   }
@@ -708,8 +716,7 @@ const UI = (() => {
     touch();
     window.addEventListener("resize", layout);
     window.addEventListener("hashchange", () => {
-      const next = readLink();
-      if (next) location.reload();
+      if (shortCardId() || readLink()) location.reload();
       else if (role !== "maker") toMaker();
     });
     countdown();
@@ -717,6 +724,35 @@ const UI = (() => {
   }
 
   function boot() {
+    const cid = shortCardId();
+    if (cid) {
+      screen("");
+      Show.seal();
+      World.jump();
+      fetch("/api/card/" + encodeURIComponent(cid))
+        .then(r => (r.ok ? r.json() : null))
+        .then(parseCardObj)
+        .then(got => {
+          if (got) {
+            pickPet(got.pet, false);
+            card = got;
+            role = "got";
+            toEnvelope();
+          } else {
+            forgetLink();
+            pickPet(store.get("pet", any(BUDDIES).id), false);
+            toMaker();
+          }
+          World.jump();
+        })
+        .catch(() => {
+          forgetLink();
+          pickPet(store.get("pet", any(BUDDIES).id), false);
+          toMaker();
+          World.jump();
+        });
+      return;
+    }
     const got = readLink();
     pickPet(got ? got.pet : store.get("pet", any(BUDDIES).id), false);
     if (got) { card = got; role = "got"; toEnvelope(); }

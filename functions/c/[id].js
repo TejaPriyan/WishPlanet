@@ -7,6 +7,11 @@ function safeJsonForHtml(obj) {
     .replace(/\u2029/g, "\\u2029");
 }
 
+export async function onRequestHead(ctx) {
+  const res = await onRequestGet(ctx);
+  return new Response(null, { status: res.status, headers: res.headers });
+}
+
 export async function onRequestGet({ request, env, params }) {
   const reqUrl = new URL(request.url);
   const id = String(params?.id || "");

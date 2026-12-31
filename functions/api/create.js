@@ -70,7 +70,7 @@ export async function onRequestPost({ request, env }) {
           .bind(id, to, from, pet, wish, year, createdAt)
           .run();
 
-        const shortUrl = `${reqUrl.origin}/c/${id}`;
+        const shortUrl = `${reqUrl.origin}/#c/${id}`;
         return Response.json(
           { id, url: shortUrl },
           {
