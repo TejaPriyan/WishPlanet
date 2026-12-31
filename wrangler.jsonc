@@ -1,0 +1,15 @@
+{
+  "name": "wishplanet",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "."
+  }
+}

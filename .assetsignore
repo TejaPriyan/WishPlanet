@@ -1,0 +1,12 @@
+.git
+.gitignore
+.assetsignore
+.wrangler
+wrangler.jsonc
+wrangler.toml
+wrangler.json
+build.py
+README.md
+src
+__pycache__
+*.py

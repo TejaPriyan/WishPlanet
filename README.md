@@ -2,17 +2,11 @@
 
 Make your friend their own tiny New Year planet. Type their name, pick a buddy, write a wish and send the link. They open an envelope, fireworks write their name in the sky, and there are presents to tap.
 
-## Deploy on Cloudflare Pages (recommended, free unlimited bandwidth)
+## Live Site
 
-1. Open [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **Create** → **Pages** → **Import an existing Git repository**.
-2. Select `TejaPriyan/WishPlanet`.
-3. Set:
-   - **Production branch:** `main`
-   - **Framework preset:** `None`
-   - **Build command:** *(leave blank)*
-   - **Build output directory:** `/`
-4. Click **Save and Deploy**.
-5. If your live URL is different from `https://wishplanet.pages.dev` (or you add a custom domain), update `og:url`, `og:image`, and `twitter:image` in `src/page.html`, then run `python build.py` and push so WhatsApp/Instagram link previews show `preview.jpg`.
+- **Live URL:** https://wishplanet.teja1616150.workers.dev/
+- Hosted on **Cloudflare Workers Static Assets** (free and unlimited static asset requests), auto-deployed from `main` via GitHub.
+- If you attach a custom domain later, update `og:url`, `og:image`, and `twitter:image` in `src/page.html`, run `python build.py`, and push.
 
 ## Send a card
 
